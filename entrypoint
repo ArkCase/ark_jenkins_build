@@ -31,7 +31,7 @@ fail()
 # If we got no arguments, then we need to see if we're on K8s and need
 # to launch the agent to reach back into Jenkins ...
 #
-[ ${#} -eq 0 ] && is-k8s && exec launch-agent-k8s
+[ ${#} -eq 0 ] && is-k8s && exec /usr/local/bin/with-tini launch-agent-k8s
 
 #
 # Final fallback - if there are no arguments, run bsh
@@ -42,4 +42,4 @@ if [ ${#} -eq 0 ] ; then
 fi
 
 echo -e "Executing the command: ${@@Q}"
-exec /configure "${@}"
+exec /usr/local/bin/with-tini /configure "${@}"

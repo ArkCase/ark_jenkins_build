@@ -57,6 +57,7 @@ RUN --mount=type=bind,target=/src \
     install -o root -g root -m 0755 -t / /src/configure /src/entrypoint && \
     /scripts/usr/local/bin/copy-tree -o root -g root -m go-w /src/tools /src/init.d /src/conf.d / && \
     install -o root -g root -m 0755 -t /usr/local/bin /src/scripts/* && \
+    rm -f /usr/local/bin/entrypoint && \
     . /run/secrets/mvn_get_auth && \
     /src/install-maven-ext "${MAVEN_XFERLOG_SRC}" "${MAVEN_XFERLOG_REPO}"
 
