@@ -96,7 +96,14 @@ for PVC in "${PVCS[@]}" ; do
 
 	PVC_INFO="$(jq -r ".items[] | select(.metadata.name == \"${PVC}\")" <<< "${PVC_DATA}")"
 
-	PV="$(jq -r ".spec.volumeName" <<< "${PVC_INFO}")"
+	# If the volume isn't bound, we just skip it
+	STATUS="$(jq -r ".status.phase // empty" <<< "${PVC_INFO}")"
+	if [ "${STATUS,,}" != "bound" ] ; then
+		warn "The PVC ${PVC} isn't bound to a volume (status = ${STATUS:-"<unknown>"}) - won't wait for it!"
+		continue
+	fi
+
+	PV="$(jq -r ".spec.volumeName // empty" <<< "${PVC_INFO}")"
 	PV_INFO="$(jq -r ".items[] | select(.metadata.name == \"${PV}\")" <<< "${PV_DATA}")"
 	if [ -z "${PV}" ] || [ -z "${PV_INFO}" ] ; then
 		err "No volume ${PV} found ... referenced by PVC ${PVC}"
